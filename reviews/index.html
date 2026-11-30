@@ -109,7 +109,7 @@ textarea:focus { border-bottom-color: var(--cream); }
 .hint { margin: 0; font: 300 12.5px/1.6 var(--sans); color: rgba(255,246,238,.6); }
 .err { margin: 0; font: 400 12.5px/1.5 var(--sans); color: var(--error); display: none; }
 .field.bad .err { display: block; }
-.field.bad textarea { border-bottom-color: var(--error); }
+.field.bad textarea, .field.bad input[type="text"] { border-bottom-color: var(--error); }
 
 /* stars */
 .stars { display: flex; gap: 4px; }
@@ -193,7 +193,6 @@ body.intro-on { overflow: hidden; }
 <main class="card">
   <div class="inner">
     <header>
-      <p class="eyebrow">UNAX Arts · Review</p>
       <h1 id="title">How was your day with us?</h1>
       <p class="lede" id="lede">Your review is important to us. It helps us give every couple a better experience in the future.</p>
     </header>
@@ -205,9 +204,10 @@ body.intro-on { overflow: hidden; }
         <p class="err">Please tap a star rating.</p>
       </fieldset>
 
-      <div class="field">
-        <label for="eventDate">Your event date <span class="opt">(the day we worked for you, optional)</span></label>
-        <input id="eventDate" name="eventDate" type="text" maxlength="120" autocomplete="off" placeholder="e.g. 12 Dec 2026 (Nikah), 14 Dec 2026 (Sanding)">
+      <div class="field" id="f-date">
+        <label for="eventDate">Your event date <span class="opt">(the day we worked for you)</span></label>
+        <input id="eventDate" name="eventDate" type="text" maxlength="120" autocomplete="off" placeholder="e.g. 12 Dec (Nikah), 14 Dec (Sanding)" required>
+        <p class="err">Please enter your event date.</p>
       </div>
 
       <div class="field" id="f-review">
@@ -295,6 +295,7 @@ review.addEventListener('input', () => {
   document.getElementById('count').textContent = review.value.length;
   if (review.value.trim().length >= 20) document.getElementById('f-review').classList.remove('bad');
 });
+document.getElementById('eventDate').addEventListener('input', e => { if (e.target.value.trim()) document.getElementById('f-date').classList.remove('bad'); });
 document.querySelector('[data-name="overall"]').addEventListener('change', () => document.getElementById('f-overall').classList.remove('bad'));
 
 const form = document.getElementById('form');
@@ -306,10 +307,12 @@ form.addEventListener('submit', async (e) => {
   if (fd.get('website')) return; // spam bot
 
   const badOverall = !fd.get('overall');
+  const badDate = !fd.get('eventDate').trim();
   const badReview = fd.get('review').trim().length < 20;
   document.getElementById('f-overall').classList.toggle('bad', badOverall);
+  document.getElementById('f-date').classList.toggle('bad', badDate);
   document.getElementById('f-review').classList.toggle('bad', badReview);
-  if (badOverall || badReview) {
+  if (badOverall || badDate || badReview) {
     form.querySelector('.bad').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
