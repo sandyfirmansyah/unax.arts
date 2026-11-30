@@ -97,6 +97,13 @@ textarea {
   background: transparent; border: 0; border-bottom: 1px solid rgba(246,217,180,.3); border-radius: 0;
   padding: 8px 0 10px; outline: none; transition: border-color .2s; resize: vertical; min-height: 64px;
 }
+input[type="text"] {
+  width: 100%; font: 400 16px/1.5 var(--sans); color: var(--ivory);
+  background: transparent; border: 0; border-bottom: 1px solid rgba(246,217,180,.3); border-radius: 0;
+  padding: 8px 0 10px; outline: none; transition: border-color .2s;
+}
+input[type="text"]::placeholder { color: rgba(255,246,238,.32); font-weight: 300; }
+input[type="text"]:focus { border-bottom-color: var(--cream); }
 textarea::placeholder { color: rgba(255,246,238,.32); font-weight: 300; }
 textarea:focus { border-bottom-color: var(--cream); }
 .hint { margin: 0; font: 300 12.5px/1.6 var(--sans); color: rgba(255,246,238,.6); }
@@ -197,6 +204,11 @@ body.intro-on { overflow: hidden; }
         <div class="stars big" data-name="overall"></div>
         <p class="err">Please tap a star rating.</p>
       </fieldset>
+
+      <div class="field">
+        <label for="eventDate">Your event date <span class="opt">(the day we worked for you, optional)</span></label>
+        <input id="eventDate" name="eventDate" type="text" maxlength="120" autocomplete="off" placeholder="e.g. 12 Dec 2026 (Nikah), 14 Dec 2026 (Sanding)">
+      </div>
 
       <div class="field" id="f-review">
         <label for="review">Your review</label>
