@@ -235,8 +235,8 @@ textarea:focus { border-bottom-color: var(--cream); }
 
 <script>
 /* ================= SETTINGS ================= */
-// Paste your Google Apps Script web app URL here (see SETUP.md). Reviews are saved to your Google Sheet.
-const SHEET_URL = "";
+// Same Apps Script link as the booking form. Reviews go to the "Reviews" tab of the booking spreadsheet.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwRWpZiVZaCYbgss-d6qlxloprAwVLWulPurUDSrdLGetRM-fSEskhBlKy2rRg-ZpuS/exec";
 // Optional: your Google Business Profile review link (https://g.page/r/XXXX/review). Leave empty to hide the button.
 const GOOGLE_REVIEW_URL = "";
 /* ============================================ */
@@ -294,13 +294,16 @@ form.addEventListener('submit', async (e) => {
 
   const data = Object.fromEntries(fd.entries());
   delete data.website;
+  data.form = 'review';
   data.page = location.href;
 
   const btn = document.getElementById('submit');
   btn.disabled = true; btn.textContent = 'Sending…';
   formError.style.display = 'none';
   try {
-    await fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(data) });
+    const res = await fetch(SHEET_URL, { method: 'POST', body: new URLSearchParams(data) });
+    const out = await res.json();
+    if (!out.ok) throw new Error('not saved');
     showDone(+data.overall);
   } catch (_) {
     formError.textContent = 'Something went wrong. Please check your connection and try again.';
