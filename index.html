@@ -233,6 +233,61 @@ button { font: inherit; color: inherit; }
   .cover-hint { bottom: 92px; }
 }
 @media (min-width: 641px) { .stage { padding-top: 24px; } #book { max-height: 900px; } }
+/* ---------- desktop: a wide spread instead of a phone-sized card ---------- */
+.hint-d { display: none; }
+@media (min-width: 1024px) {
+  :root { --book-w: min(1180px, calc(100vw - 180px)); }
+  .stage { padding: 28px 32px 0; }
+  #book { width: var(--book-w); max-height: 820px; }
+  .pager { width: var(--book-w); }
+  .wa-fab { right: max(16px, calc((100vw - var(--book-w)) / 2 - 78px)); }
+  .inner.left { padding: 60px 56px 64px; }
+  .col { max-width: 1060px; }
+  .page-title { font-size: 60px; }
+
+  /* cover: photo on the right, title on the left */
+  .cover-media { left: auto; width: 46%; }
+  .cover-media::after { background: linear-gradient(90deg, #5a0204 0%, rgba(90,2,4,0) 26%), linear-gradient(180deg, rgba(40,0,2,0) 72%, rgba(26,1,3,.45) 100%); }
+  .cover-img { object-position: center 58%; }
+  .cover-text { top: 0; bottom: 0; right: 46%; padding: 0 6% 0 8%; justify-content: center; }
+  .cover-title { text-align: left; font-size: clamp(110px, 12.5cqw, 160px); }
+  .cover-sides { justify-content: flex-start; gap: 56px; margin-top: 28px; }
+  .cover-sides p { font-size: 22px; }
+  .cover-sides small { font-size: 11px; }
+  .cover-sides .side-r { text-align: left; }
+  .cover-hint { right: 46%; justify-content: flex-start; padding-left: 8%; bottom: 56px; }
+  .cover-hint button { pointer-events: auto; }
+  .hint-m { display: none; } .hint-d { display: inline; }
+
+  /* about: heading beside the copy */
+  .page[data-name="about"] .col { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head copy" "head quote"; column-gap: 80px; row-gap: 22px; align-items: center; }
+  .page[data-name="about"] .about-head { grid-area: head; margin: 0; }
+  .page[data-name="about"] .about-copy { grid-area: copy; align-self: end; }
+  .page[data-name="about"] .quote { grid-area: quote; align-self: start; }
+  .page[data-name="about"] .page-title { font-size: 68px; }
+
+  /* packages: cards side by side */
+  .pkg-intro { margin-bottom: 0; }
+  .jumps { display: none; }
+  .pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 30px; }
+  .pkg, .pkg:first-child { margin: 0; padding: 28px 26px 26px; border: 1px solid rgba(246,217,180,.18); border-radius: 12px; background: rgba(26,1,3,.22); gap: 14px; }
+  .pkg-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .pkg-name { font-size: 26px; letter-spacing: .14em; }
+  .pkg-price { font-size: 30px; }
+  .pkg-list { margin-bottom: 12px; }
+  .pkg .pkg-ask { margin-top: auto; }
+
+  /* terms: three columns */
+  .terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 44px; margin-top: 18px; }
+  .terms > .pkg-ask { grid-column: 1 / -1; justify-self: start; margin-top: 22px; }
+
+  .end { padding: 60px 30px 64px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .pkgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inner.left { padding: 56px 44px 60px; }
+}
 @media (prefers-reduced-motion: reduce) { .cover-hint .chev { animation: none; } #track { scroll-behavior: auto; } }
 </style>
 </head>
@@ -262,7 +317,7 @@ button { font: inherit; color: inherit; }
             </div>
           </div>
         </div>
-        <div class="cover-hint"><button type="button" data-go="1">Swipe to see packages <svg class="chev" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"></svg></button></div>
+        <div class="cover-hint"><button type="button" data-go="1"><span class="hint-m">Swipe to see packages</span><span class="hint-d">See packages</span> <svg class="chev" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"></svg></button></div>
       </section>
 
       <section class="page" data-name="about" data-label="About us" aria-label="About UNAX Arts">
@@ -565,7 +620,7 @@ button { font: inherit; color: inherit; }
   function fitTitle() {
     const t = document.querySelector(".cover-title");
     t.style.fontSize = "";
-    const avail = t.parentElement.clientWidth, need = t.scrollWidth;
+    const avail = t.clientWidth, need = t.scrollWidth;
     if (need > avail) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * avail / need * .98).toFixed(1) + "px";
   }
   fitTitle();
