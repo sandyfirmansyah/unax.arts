@@ -177,6 +177,11 @@ body.intro-on { overflow: hidden; }
         <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
         <p class="err">Please enter a valid email.</p>
       </div>
+      <div class="field" data-f="instagram">
+        <label for="instagram">Instagram username <span class="opt">(optional)</span></label>
+        <input id="instagram" name="instagram" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. @puteribalqis">
+        <p class="hint">Share your Instagram if you'd like to be tagged when UNAX Arts posts your photos.</p>
+      </div>
 
       <p class="group-title">Your event</p>
       <div class="field" data-f="eventType" role="radiogroup" aria-labelledby="type-l">
@@ -303,7 +308,7 @@ form.addEventListener('submit', async e => {
     showDone(d);
   } catch (err) {
     // still let the client reach us: open WhatsApp with their details typed in
-    const msg = `Hi UNAX Arts! I'd like to book:\nName: ${d.name}\nPhone: ${d.phone}\nEmail: ${d.email}\nEvent: ${d.eventType}\nDate: ${d.eventDate}\nTime: ${d.startTime}\nLocation: ${d.venue}` +
+    const msg = `Hi UNAX Arts! I'd like to book:\nName: ${d.name}\nPhone: ${d.phone}\nEmail: ${d.email}\nEvent: ${d.eventType}\nDate: ${d.eventDate}\nTime: ${d.startTime}\nLocation: ${d.venue}` + (d.instagram ? `\nInstagram: ${d.instagram}` : '') +
       (d.venue2 ? `\nSanding location: ${d.venue2}` : '');
     $('formError').innerHTML = (err.message && !/fetch|json|network/i.test(err.message) ? err.message + '<br>' : 'We couldn\'t send your booking just now. ') +
       `<a href="https://wa.me/${UNAX_WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send it on WhatsApp instead</a>`;
