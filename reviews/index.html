@@ -135,7 +135,6 @@ textarea:focus { border-bottom-color: var(--cream); }
 .stars.big label svg { width: 38px; height: 38px; }
 .field.bad .stars label { color: rgba(255,180,168,.55); }
 .field.bad .chips span { border-color: var(--error); }
-[hidden] { display: none !important; }
 
 /* detail rows */
 .rows { display: flex; flex-direction: column; }
@@ -231,8 +230,8 @@ body.intro-on { overflow: hidden; }
       </div>
 
       <div class="field">
-        <label for="improve">Anything we could do better? <span class="opt">(optional, private)</span></label>
-        <textarea id="improve" name="improve" maxlength="1000" rows="2" placeholder="Don’t worry, your feedback stays private. We appreciate your honesty."></textarea>
+        <label for="improve">What didn’t go as expected? <span class="opt">(optional)</span></label>
+        <textarea id="improve" name="improve" maxlength="1000" rows="3" placeholder="Tell us what went wrong and why, so we can make it right. Don’t worry, your feedback stays private."></textarea>
       </div>
 
       <div class="field" id="f-details">
@@ -255,12 +254,6 @@ body.intro-on { overflow: hidden; }
         </div>
         <p class="err">Please pick one.</p>
       </fieldset>
-
-      <div class="field" id="f-why" hidden>
-        <label for="expectationsWhy">What didn’t go as expected?</label>
-        <textarea id="expectationsWhy" name="expectationsWhy" maxlength="1000" rows="3" placeholder="Tell us what went wrong and why, so we can make it right."></textarea>
-        <p class="err">Please tell us what went wrong.</p>
-      </div>
 
       <fieldset class="field" id="f-nps">
         <legend class="label">How likely are you to recommend us?</legend>
@@ -323,18 +316,7 @@ const DETAILS = ['communication', 'quality', 'delivery'];
 document.getElementById('f-details').addEventListener('change', () => {
   if (DETAILS.every(n => form.querySelector('input[name="' + n + '"]:checked'))) document.getElementById('f-details').classList.remove('bad');
 });
-const whyField = document.getElementById('f-why');
-const whyBox = document.getElementById('expectationsWhy');
-const needsWhy = () => ['Partly', 'Not met'].includes((form.querySelector('input[name="expectations"]:checked') || {}).value);
-document.getElementById('f-expect').addEventListener('change', () => {
-  document.getElementById('f-expect').classList.remove('bad');
-  const show = needsWhy();
-  const wasHidden = whyField.hidden;
-  whyField.hidden = !show;
-  if (!show) whyField.classList.remove('bad');
-  if (show && wasHidden) whyBox.focus({ preventScroll: true });
-});
-whyBox.addEventListener('input', () => { if (whyBox.value.trim()) whyField.classList.remove('bad'); });
+document.getElementById('f-expect').addEventListener('change', () => document.getElementById('f-expect').classList.remove('bad'));
 document.getElementById('f-nps').addEventListener('change', () => document.getElementById('f-nps').classList.remove('bad'));
 
 const form = document.getElementById('form');
@@ -351,15 +333,13 @@ form.addEventListener('submit', async (e) => {
   const badDetails = DETAILS.some(n => !fd.get(n));
   const badExpect = !fd.get('expectations');
   const badNps = !fd.get('nps');
-  const badWhy = needsWhy() && !String(fd.get('expectationsWhy') || '').trim();
   document.getElementById('f-overall').classList.toggle('bad', badOverall);
   document.getElementById('f-date').classList.toggle('bad', badDate);
   document.getElementById('f-review').classList.toggle('bad', badReview);
   document.getElementById('f-details').classList.toggle('bad', badDetails);
   document.getElementById('f-expect').classList.toggle('bad', badExpect);
   document.getElementById('f-nps').classList.toggle('bad', badNps);
-  whyField.classList.toggle('bad', badWhy);
-  if (badOverall || badDate || badReview || badDetails || badExpect || badNps || badWhy) {
+  if (badOverall || badDate || badReview || badDetails || badExpect || badNps) {
     form.querySelector('.bad').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -372,10 +352,6 @@ form.addEventListener('submit', async (e) => {
 
   const data = Object.fromEntries(fd.entries());
   delete data.website;
-  // "Partly" / "Not met": save the reason in the same cell, e.g. "Partly: photos were too dark"
-  const why = String(data.expectationsWhy || '').trim();
-  if (needsWhy() && why) data.expectations = data.expectations + ': ' + why;
-  delete data.expectationsWhy;
   data.form = 'review';
   data.page = location.href;
 
