@@ -133,8 +133,9 @@ textarea:focus { border-bottom-color: var(--cream); }
 .stars.big { margin-left: -6px; }
 .stars.big label { width: 52px; height: 52px; }
 .stars.big label svg { width: 38px; height: 38px; }
-.field.bad .stars label { color: rgba(255,180,168,.55); }
-.field.bad .stars label.on { color: var(--cream); }   /* a star you tap still lights up while the error shows */
+#f-overall.bad .stars label { color: rgba(255,180,168,.55); }
+.rate-row.missing .stars label { color: rgba(255,180,168,.55); }   /* only the detail rows still to be rated turn pink */
+.stars label.on { color: var(--cream) !important; }                /* a star you tap always lights up */
 .field.bad .chips span { border-color: var(--error); }
 
 /* detail rows */
@@ -314,9 +315,19 @@ review.addEventListener('input', () => {
 document.getElementById('eventDate').addEventListener('input', e => { if (e.target.value.trim()) document.getElementById('f-date').classList.remove('bad'); });
 document.querySelector('[data-name="overall"]').addEventListener('change', () => document.getElementById('f-overall').classList.remove('bad'));
 const DETAILS = ['communication', 'quality', 'delivery'];
-document.getElementById('f-details').addEventListener('change', () => {
-  if (DETAILS.every(n => form.querySelector('input[name="' + n + '"]:checked'))) document.getElementById('f-details').classList.remove('bad');
-});
+// mark each detail row that still needs a rating; a row stops being pink as soon as it is rated
+const markDetails = () => {
+  let missing = 0;
+  DETAILS.forEach(n => {
+    const row = form.querySelector('[data-name="' + n + '"]').closest('.rate-row');
+    const empty = !form.querySelector('input[name="' + n + '"]:checked');
+    row.classList.toggle('missing', empty && document.getElementById('f-details').classList.contains('bad'));
+    if (empty) missing++;
+  });
+  if (!missing) document.getElementById('f-details').classList.remove('bad');
+  return missing;
+};
+document.getElementById('f-details').addEventListener('change', markDetails);
 document.getElementById('f-expect').addEventListener('change', () => document.getElementById('f-expect').classList.remove('bad'));
 document.getElementById('f-nps').addEventListener('change', () => document.getElementById('f-nps').classList.remove('bad'));
 
@@ -338,6 +349,7 @@ form.addEventListener('submit', async (e) => {
   document.getElementById('f-date').classList.toggle('bad', badDate);
   document.getElementById('f-review').classList.toggle('bad', badReview);
   document.getElementById('f-details').classList.toggle('bad', badDetails);
+  markDetails();
   document.getElementById('f-expect').classList.toggle('bad', badExpect);
   document.getElementById('f-nps').classList.toggle('bad', badNps);
   if (badOverall || badDate || badReview || badDetails || badExpect || badNps) {
