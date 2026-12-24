@@ -134,6 +134,7 @@ textarea:focus { border-bottom-color: var(--cream); }
 .stars.big label { width: 52px; height: 52px; }
 .stars.big label svg { width: 38px; height: 38px; }
 .field.bad .stars label { color: rgba(255,180,168,.55); }
+.field.bad .chips span { border-color: var(--error); }
 
 /* detail rows */
 .rows { display: flex; flex-direction: column; }
@@ -233,29 +234,32 @@ body.intro-on { overflow: hidden; }
         <textarea id="improve" name="improve" maxlength="1000" rows="2" placeholder="Don’t worry, your feedback stays private. We appreciate your honesty."></textarea>
       </div>
 
-      <div class="field">
-        <span class="label">Rate the details <span class="opt">(optional)</span></span>
+      <div class="field" id="f-details">
+        <span class="label">Rate the details</span>
         <div class="rows">
           <fieldset class="rate-row"><legend class="name">Communication &amp; guidance</legend><div class="stars" data-name="communication"></div></fieldset>
           <fieldset class="rate-row"><legend class="name">Photo/video quality</legend><div class="stars" data-name="quality"></div></fieldset>
           <fieldset class="rate-row"><legend class="name">Delivery speed</legend><div class="stars" data-name="delivery"></div></fieldset>
         </div>
+        <p class="err">Please rate all three.</p>
       </div>
 
-      <fieldset class="field">
-        <legend class="label">Did your photo/video results meet your expectations? <span class="opt">(optional)</span></legend>
+      <fieldset class="field" id="f-expect">
+        <legend class="label">Did your photo/video results meet your expectations?</legend>
         <div class="chips">
           <label><input type="radio" name="expectations" value="Exceeded"><span>Exceeded</span></label>
           <label><input type="radio" name="expectations" value="Met"><span>Met</span></label>
           <label><input type="radio" name="expectations" value="Partly"><span>Partly</span></label>
           <label><input type="radio" name="expectations" value="Not met"><span>Not met</span></label>
         </div>
+        <p class="err">Please pick one.</p>
       </fieldset>
 
-      <fieldset class="field">
-        <legend class="label">How likely are you to recommend us? <span class="opt">(optional)</span></legend>
+      <fieldset class="field" id="f-nps">
+        <legend class="label">How likely are you to recommend us?</legend>
         <div class="chips nps" id="nps"></div>
         <p class="scale-ends">0 = not likely · 10 = very likely</p>
+        <p class="err">Please pick a number.</p>
       </fieldset>
 
       <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
@@ -308,6 +312,12 @@ review.addEventListener('input', () => {
 });
 document.getElementById('eventDate').addEventListener('input', e => { if (e.target.value.trim()) document.getElementById('f-date').classList.remove('bad'); });
 document.querySelector('[data-name="overall"]').addEventListener('change', () => document.getElementById('f-overall').classList.remove('bad'));
+const DETAILS = ['communication', 'quality', 'delivery'];
+document.getElementById('f-details').addEventListener('change', () => {
+  if (DETAILS.every(n => form.querySelector('input[name="' + n + '"]:checked'))) document.getElementById('f-details').classList.remove('bad');
+});
+document.getElementById('f-expect').addEventListener('change', () => document.getElementById('f-expect').classList.remove('bad'));
+document.getElementById('f-nps').addEventListener('change', () => document.getElementById('f-nps').classList.remove('bad'));
 
 const form = document.getElementById('form');
 const formError = document.getElementById('form-error');
@@ -320,10 +330,16 @@ form.addEventListener('submit', async (e) => {
   const badOverall = !fd.get('overall');
   const badDate = !fd.get('eventDate').trim();
   const badReview = fd.get('review').trim().length < 20;
+  const badDetails = DETAILS.some(n => !fd.get(n));
+  const badExpect = !fd.get('expectations');
+  const badNps = !fd.get('nps');
   document.getElementById('f-overall').classList.toggle('bad', badOverall);
   document.getElementById('f-date').classList.toggle('bad', badDate);
   document.getElementById('f-review').classList.toggle('bad', badReview);
-  if (badOverall || badDate || badReview) {
+  document.getElementById('f-details').classList.toggle('bad', badDetails);
+  document.getElementById('f-expect').classList.toggle('bad', badExpect);
+  document.getElementById('f-nps').classList.toggle('bad', badNps);
+  if (badOverall || badDate || badReview || badDetails || badExpect || badNps) {
     form.querySelector('.bad').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
